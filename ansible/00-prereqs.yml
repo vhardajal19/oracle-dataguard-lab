@@ -1,0 +1,34 @@
+---
+# Je eerste playbook: Linux klaarmaken voor Oracle 19c op primary en standby.
+# Draaien vanaf de control-VM:  ansible-playbook ~/ansible/00-prereqs.yml
+- name: Linux voorbereiden voor Oracle Database 19c
+  hosts: dbservers
+  become: true
+
+  tasks:
+    - name: Oracle preinstall-pakket (maakt gebruiker oracle, groepen en kernelparameters)
+      ansible.builtin.dnf:
+        name: oracle-database-preinstall-19c
+        state: present
+
+    - name: Mappen voor Oracle aanmaken
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        owner: oracle
+        group: oinstall
+        mode: "0775"
+      loop:
+        - /u01/app/oracle
+        - /u01/app/oraInventory
+        - /u01/software
+
+    - name: Poort 1521 openzetten (listener, redo transport en broker)
+      ansible.builtin.shell: |
+        if systemctl is-active -q firewalld; then
+          firewall-cmd -q --permanent --add-port=1521/tcp
+          firewall-cmd -q --reload
+          echo opened
+        fi
+      register: fw
+      changed_when: "'opened' in fw.stdout"

@@ -1,0 +1,5 @@
+Zet hier de Oracle-installatiebestanden neer, bijvoorbeeld:
+  LINUX.X64_193000_db_home.zip   (Oracle Database 19c, van oracle.com met je eigen Oracle-account)
+
+In de VMs zie je deze map als /vagrant/software.
+Deze bestanden gaan NIET mee naar GitHub (zie .gitignore).
